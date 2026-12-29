@@ -1,0 +1,43 @@
+name: Release
+
+# Ha a dist/vizora-card.js VERSION értékéhez még nincs kiadás, létrehozza.
+on:
+  push:
+    branches: [main]
+    paths: ["dist/vizora-card.js"]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: HACS validation
+        uses: hacs/action@main
+        with:
+          category: plugin
+
+  # Kiadás csak sikeres ellenőrzés után készül.
+  release:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --check dist/vizora-card.js
+          node --test
+          version=$(sed -nE 's/^export const VERSION = "([0-9]+\.[0-9]+\.[0-9]+)";$/\1/p' dist/vizora-card.js)
+          test -n "$version" || { echo "::error::VERSION not found"; exit 1; }
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version already released"
+            exit 0
+          fi
+          awk -v v="$version" '/^## /{on=($2==v);next} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::No CHANGELOG entry for $version"; exit 1; }
+          gh release create "v$version" dist/vizora-card.js --title "v$version" --notes-file notes.md --target "$GITHUB_SHA"
