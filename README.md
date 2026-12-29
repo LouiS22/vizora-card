@@ -10,10 +10,11 @@ Home Assistant-kártya, amely egy mechanikus vízóra számlapján mutatja az ó
 
 ## Mit tud
 
-- A litert köbméterre váltja: 193 450 liter = 0193,450 m³. A fekete számjegyek az egész köbmétert, a pirosak a tizedeseket mutatják.
+- A litert köbméterre váltja: 193 450 liter = 0193,450 m³. A bal oldali számjegyek az egész köbmétert, a pirosak a tizedeseket mutatják.
 - A számdobok a valódi órához hasonlóan fordulnak: az utolsó folyamatosan, a többi 9-ről 0-ra váltáskor.
 - Kezdő óraállás is megadható, ha az érzékelő nulláról számol.
-- Ha az állás nem fér ki a beállított számjegyeken, több fekete számjegy jelenik meg.
+- Ha az állás nem fér ki a beállított számjegyeken, több egész számjegy jelenik meg.
+- A Home Assistant aktív témájának színeit követi, világos és sötét módban is.
 - Koppintásra megnyílik az entitás előzménye.
 - Magyarul és angolul is használható, az alapértelmezett a magyar.
 
@@ -65,10 +66,22 @@ entity: sensor.vizora_allas
 | `language` | `hu` | A kártya nyelve: `hu` (magyar) vagy `en` (angol) |
 | `unit` | `auto` | Az entitás mértékegysége: `auto`, `L` vagy `m³`. Automatikusan az entitás saját egysége, ennek hiányában liter |
 | `offset` | `0` | Kezdő óraállás m³-ben, hozzáadódik az entitás értékéhez |
-| `integer_digits` | `4` | Fekete számjegyek száma (1–8) |
+| `integer_digits` | `4` | Az egész köbméter számjegyei (1–8) |
 | `decimals` | `3` | Piros számjegyek száma (0–3); 3 esetén literes, 2 esetén tízliteres pontosság |
 | `show_name` | `false` | Név megjelenítése |
 | `smooth` | `true` | Folyamatosan forduló utolsó számjegy; `false` esetén mindig egész számjegy látszik |
+
+## Színek
+
+A kártya a Home Assistant aktív témájához igazodik, külön beállítást nem igényel. Ha a téma vagy a sötét mód változik, a kártya azonnal követi. Saját témában ezek a változók hatnak rá:
+
+| Témaváltozó | Mit színez |
+|---|---|
+| `primary-text-color` | Az egész köbméterek számjegyei, a tizedesjel és a dobok jelei |
+| `error-color` | A tizedesek (piros) számjegyei |
+| `card-background-color` | A számdobok háttere |
+| `secondary-background-color` | Az előlap |
+| `secondary-text-color` | Az „m³” felirat és a számdobok kerete |
 
 ## English
 
@@ -88,6 +101,8 @@ language: en
 ```
 
 Use `offset` (m³) if your sensor counts from zero.
+
+Colours follow the active Home Assistant theme in light and dark mode: `primary-text-color` (whole digits), `error-color` (decimals), `card-background-color` (drums), `secondary-background-color` (face) and `secondary-text-color` (unit and frames).
 
 ## Változások
 

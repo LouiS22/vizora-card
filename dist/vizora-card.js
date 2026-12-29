@@ -4,7 +4,7 @@
  *
  * License: MIT
  */
-export const VERSION = "1.1.0";
+export const VERSION = "1.1.1";
 
 const CARD_TYPE = "vizora-card";
 const DEFAULT_LANGUAGE = "hu";
@@ -33,7 +33,7 @@ const TEXTS = {
       language: "Nyelv",
       unit: "Az entitás mértékegysége",
       offset: "Kezdő óraállás (m³)",
-      integer_digits: "Fekete számjegyek (m³)",
+      integer_digits: "Egész számjegyek (m³)",
       decimals: "Piros számjegyek (tizedesek)",
       show_name: "Név megjelenítése",
       smooth: "Folyamatosan forduló utolsó számjegy",
@@ -65,7 +65,7 @@ const TEXTS = {
       language: "Language",
       unit: "Unit of the entity",
       offset: "Initial reading (m³)",
-      integer_digits: "Black digits (m³)",
+      integer_digits: "Whole digits (m³)",
       decimals: "Red digits (decimals)",
       show_name: "Show name",
       smooth: "Continuously rolling last digit",
@@ -115,7 +115,7 @@ export function toCubicMetres(value, unit) {
 /**
  * A számdobok helyzete balról jobbra, 0 és 10 között. A tört rész azt mutatja,
  * mennyire fordult a dob a következő számjegy felé. Ha az érték nem fér el,
- * több fekete számjegy készül, így az állás sosem csonkul.
+ * több egész számjegy készül, így az állás sosem csonkul.
  */
 export function drumPositions(cubicMetres, integerDigits, decimals, smooth = true) {
   // A lebegőpontos hibák (pl. 19344.999999) ne fordítsák el a dobokat
@@ -215,6 +215,7 @@ function buildDrum({ x, y, red, marks, last }) {
     "svg",
     { x, y, width: WINDOW_WIDTH, height: WINDOW_HEIGHT, overflow: "hidden" },
     svg("rect", { class: "drum", width: WINDOW_WIDTH, height: WINDOW_HEIGHT }),
+    svg("rect", { class: "tint", width: WINDOW_WIDTH, height: WINDOW_HEIGHT }),
     strip,
     svg("rect", { fill: "url(#round)", width: WINDOW_WIDTH, height: WINDOW_HEIGHT }),
     svg("rect", { fill: "url(#side)", width: WINDOW_WIDTH, height: WINDOW_HEIGHT }),
@@ -254,7 +255,7 @@ function buildFace({ integerDigits, decimals }) {
   y += WINDOW_HEIGHT;
 
   if (decimals > 0) {
-    // Négyzetes tizedesjel a fekete és a piros számjegyek között
+    // Négyzetes tizedesjel az egész és a piros számjegyek között
     const gap = MARGIN + integerDigits * WINDOW_PITCH - (WINDOW_PITCH - WINDOW_WIDTH) / 2;
     parts.push(
       svg("rect", { class: "point", x: gap - 15, y: y + 22, width: 30, height: 30 }),
@@ -277,11 +278,6 @@ function buildFace({ integerDigits, decimals }) {
     svg(
       "defs",
       {},
-      gradient("plate", true, [
-        [0, "#cfc9c3", 1],
-        [0.35, "#e6e1dc", 1],
-        [1, "#d8d2cd", 1],
-      ]),
       gradient("round", true, [
         [0, "#000", 0.5],
         [0.22, "#000", 0.08],
@@ -296,7 +292,7 @@ function buildFace({ integerDigits, decimals }) {
         [1, "#000", 0.16],
       ]),
     ),
-    svg("rect", { fill: "url(#plate)", width, height, rx: 22 }),
+    svg("rect", { class: "plate", width, height, rx: 22 }),
     ...parts,
   );
   return { face, strips };
@@ -339,22 +335,24 @@ const STYLE = `
   .face { flex: 0 1 auto; min-height: 0; display: flex; justify-content: center; }
   .face > svg { display: block; width: 100%; height: auto; max-height: 100%; }
   .invalid .digit { visibility: hidden; }
-  .unit {
-    font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
-    font-weight: 700;
-    fill: #45403c;
-  }
-  .frame { fill: #6d6762; }
-  .drum { fill: #cbc6c2; }
+  /* Minden szín a Home Assistant témájából jön, így követi a sötét módot is */
+  .plate { fill: var(--secondary-background-color, #e5e5e5); }
+  .frame { fill: var(--secondary-text-color, #727272); }
+  .drum { fill: var(--card-background-color, #fff); }
+  .tint { fill: var(--primary-text-color, #212121); opacity: 0.07; }
   .digit path {
     fill: none;
-    stroke: #1d1b1a;
+    stroke: var(--primary-text-color, #212121);
     stroke-width: 17;
     stroke-linejoin: round;
   }
-  .digit.red path { stroke: #a8172a; }
-  .mark { fill: #211e1d; }
-  .point { fill: #2a2624; }
+  .digit.red path { stroke: var(--error-color, #db4437); }
+  .mark, .point { fill: var(--primary-text-color, #212121); }
+  .unit {
+    font-family: var(--ha-font-family-body, Roboto, Arial, sans-serif);
+    font-weight: 700;
+    fill: var(--secondary-text-color, #727272);
+  }
 `;
 
 /* ------------------------------------------------------------------ */

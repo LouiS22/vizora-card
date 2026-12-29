@@ -1,5 +1,15 @@
 # Kiadási jegyzék
 
+## 1.1.1 – 2026-12-29
+
+### Javítva
+
+- A számláló a Home Assistant aktív témájának színeit követi, világos és sötét módban is. Korábban rögzített színei voltak.
+
+### In English
+
+- The counter now follows the colours of the active Home Assistant theme in light and dark mode instead of fixed colours.
+
 ## 1.1.0 – 2026-12-29
 
 ### Változott
