@@ -10,7 +10,7 @@ globalThis.customElements ??= {
   define: (name, element) => registry.set(name, element),
 };
 
-const { barcode, drumPositions, normalizeConfig, readMeter, toCubicMetres } = await import(
+const { drumPositions, normalizeConfig, readMeter, toCubicMetres } = await import(
   "../dist/vizora-card.js"
 );
 const Card = registry.get("vizora-card");
@@ -31,7 +31,9 @@ test("literből köbméter", () => {
   assert.equal(toCubicMetres(5, "kWh"), null);
 });
 
-test("a minta állása: 193 450 L = 0193,45 m³", () => {
+test("alapbeállítással 193 450 L = 0193,450 m³", () => {
+  const { integer_digits, decimals } = normalizeConfig(base);
+  assert.equal(shown(drumPositions(193.45, integer_digits, decimals)), "0193450");
   assert.equal(shown(drumPositions(193.45, 4, 2)), "019345");
   assert.deepEqual(drumPositions(193.45, 4, 2), [0, 1, 9, 3, 4, 5]);
 });
@@ -87,8 +89,10 @@ test("beállítások: magyar az alapértelmezett, a hibásat elutasítja", () =>
   const config = normalizeConfig(base);
   assert.equal(config.language, "hu");
   assert.equal(config.integer_digits, 4);
-  assert.equal(config.decimals, 2);
-  assert.equal(normalizeConfig({ ...base, decimals: "" }).decimals, 2);
+  assert.equal(config.decimals, 3);
+  assert.equal(normalizeConfig({ ...base, decimals: "" }).decimals, 3);
+  // Az 1.0.0-s kártya megszűnt kulcsai nem okoznak hibát
+  assert.ok(normalizeConfig({ ...base, serial: "12345678 A", show_barcode: true }));
   assert.throws(() => normalizeConfig(undefined), /Hiányzó/);
   assert.throws(() => normalizeConfig({}), /Adj meg egy entitást/);
   assert.throws(() => normalizeConfig({ language: "en" }), /define an entity/);
@@ -102,14 +106,6 @@ test("beállítások: magyar az alapértelmezett, a hibásat elutasítja", () =>
   ]) {
     assert.throws(() => normalizeConfig({ ...base, ...bad }), /Hibás érték/);
   }
-});
-
-test("Code 128 vonalkód szerkezete", () => {
-  const { bars, width } = barcode("12345678 A");
-  // start + 10 karakter + ellenőrző kód: 11 modul, stop: 13 modul
-  assert.equal(width, 12 * 11 + 13);
-  assert.equal(bars.length, 12 * 3 + 4);
-  assert.deepEqual(barcode("ő"), { bars: [], width: 0 });
 });
 
 test("Home Assistant kártya API", () => {
@@ -138,7 +134,7 @@ test("a szerkesztő minden mezőjének van magyar és angol felirata", () => {
     for (const name of names) assert.ok(form.computeLabel({ name }), `${language}: ${name}`);
   }
   form.assertConfig({});
-  assert.equal(form.computeLabel({ name: "serial" }), "Gyári szám");
+  assert.equal(form.computeLabel({ name: "offset" }), "Kezdő óraállás (m³)");
   form.assertConfig({ language: "en" });
-  assert.equal(form.computeLabel({ name: "serial" }), "Serial number");
+  assert.equal(form.computeLabel({ name: "offset" }), "Initial reading (m³)");
 });

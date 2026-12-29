@@ -10,9 +10,8 @@ Home Assistant-kártya, amely egy mechanikus vízóra számlapján mutatja az ó
 
 ## Mit tud
 
-- A litert köbméterre váltja: 193 450 liter = 0193,45 m³. A fekete számjegyek az egész köbmétert, a pirosak a tizedeseket mutatják.
+- A litert köbméterre váltja: 193 450 liter = 0193,450 m³. A fekete számjegyek az egész köbmétert, a pirosak a tizedeseket mutatják.
 - A számdobok a valódi órához hasonlóan fordulnak: az utolsó folyamatosan, a többi 9-ről 0-ra váltáskor.
-- Az előlapra kiírható a gyári szám, a vonalkód ezt tartalmazza.
 - Kezdő óraállás is megadható, ha az érzékelő nulláról számol.
 - Ha az állás nem fér ki a beállított számjegyeken, több fekete számjegy jelenik meg.
 - Koppintásra megnyílik az entitás előzménye.
@@ -57,26 +56,23 @@ Vagy YAML-ban:
 ```yaml
 type: custom:vizora-card
 entity: sensor.vizora_allas
-serial: "12345678 A"
 ```
 
 | Kulcs | Alapérték | Leírás |
 |---|---|---|
 | `entity` | kötelező | A vízóra állását adó entitás |
-| `name` | az entitás neve | A kártya címe |
-| `serial` | nincs | Gyári szám az előlap tetején, a vonalkód is ezt tartalmazza |
+| `name` | az entitás neve | A kártya címe, ha a `show_name` be van kapcsolva |
 | `language` | `hu` | A kártya nyelve: `hu` (magyar) vagy `en` (angol) |
 | `unit` | `auto` | Az entitás mértékegysége: `auto`, `L` vagy `m³`. Automatikusan az entitás saját egysége, ennek hiányában liter |
 | `offset` | `0` | Kezdő óraállás m³-ben, hozzáadódik az entitás értékéhez |
 | `integer_digits` | `4` | Fekete számjegyek száma (1–8) |
-| `decimals` | `2` | Piros számjegyek száma (0–3); 3 esetén literes pontosság |
-| `show_name` | `true` | Név megjelenítése |
-| `show_barcode` | `true` | Vonalkód megjelenítése; gyári szám nélkül az entitás azonosítóját tartalmazza |
+| `decimals` | `3` | Piros számjegyek száma (0–3); 3 esetén literes, 2 esetén tízliteres pontosság |
+| `show_name` | `false` | Név megjelenítése |
 | `smooth` | `true` | Folyamatosan forduló utolsó számjegy; `false` esetén mindig egész számjegy látszik |
 
 ## English
 
-Shows a water meter reading on a mechanical meter face. The entity is measured in litres and displayed in cubic metres: 193,450 L reads 0193.45 m³. The card is in Hungarian by default; set `language: en` for English.
+Shows a water meter reading on a mechanical meter face. The entity is measured in litres and displayed in cubic metres: 193,450 L reads 0193.450 m³. The card is in Hungarian by default; set `language: en` for English.
 
 Install:
 
@@ -91,7 +87,7 @@ entity: sensor.water_meter
 language: en
 ```
 
-Use `offset` (m³) if your sensor counts from zero, and `decimals: 3` for one-litre resolution.
+Use `offset` (m³) if your sensor counts from zero.
 
 ## Változások
 

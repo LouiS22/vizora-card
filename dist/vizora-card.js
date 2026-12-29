@@ -4,7 +4,7 @@
  *
  * License: MIT
  */
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 
 const CARD_TYPE = "vizora-card";
 const DEFAULT_LANGUAGE = "hu";
@@ -30,22 +30,19 @@ const TEXTS = {
     form: {
       entity: "Vízóra entitás",
       name: "Név",
-      serial: "Gyári szám",
       language: "Nyelv",
       unit: "Az entitás mértékegysége",
       offset: "Kezdő óraállás (m³)",
       integer_digits: "Fekete számjegyek (m³)",
       decimals: "Piros számjegyek (tizedesek)",
       show_name: "Név megjelenítése",
-      show_barcode: "Vonalkód megjelenítése",
       smooth: "Folyamatosan forduló utolsó számjegy",
     },
     help: {
       language: "Alapértelmezett: magyar.",
       unit: "Alapértelmezett: automatikus.",
-      serial: "Az előlap tetején jelenik meg, és ezt tartalmazza a vonalkód is.",
       offset: "Ennyit ad hozzá az entitás értékéhez, hogy egyezzen a valódi órával.",
-      decimals: "2 esetén tízliteres, 3 esetén literes pontosság.",
+      decimals: "3 esetén literes, 2 esetén tízliteres pontosság.",
     },
     unit_auto: "Automatikus (ha nincs megadva: liter)",
   },
@@ -65,22 +62,19 @@ const TEXTS = {
     form: {
       entity: "Water meter entity",
       name: "Name",
-      serial: "Serial number",
       language: "Language",
       unit: "Unit of the entity",
       offset: "Initial reading (m³)",
       integer_digits: "Black digits (m³)",
       decimals: "Red digits (decimals)",
       show_name: "Show name",
-      show_barcode: "Show barcode",
       smooth: "Continuously rolling last digit",
     },
     help: {
       language: "Default: Hungarian (magyar).",
       unit: "Default: automatic.",
-      serial: "Shown at the top of the face and encoded in the barcode.",
       offset: "Added to the entity value so that it matches the real meter.",
-      decimals: "2 gives ten-litre, 3 gives one-litre resolution.",
+      decimals: "3 gives one-litre, 2 gives ten-litre resolution.",
     },
     unit_auto: "Automatic (litres if not set)",
   },
@@ -138,45 +132,6 @@ export function drumPositions(cubicMetres, integerDigits, decimals, smooth = tru
     carry = position > 9 ? position - 9 : 0;
   }
   return positions;
-}
-
-/* ------------------------------------------------------------------ */
-/* Vonalkód (Code 128 B) / Barcode                                     */
-/* ------------------------------------------------------------------ */
-
-const CODE128 = (
-  "212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 " +
-  "112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 " +
-  "311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 " +
-  "112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 " +
-  "313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 " +
-  "314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 " +
-  "122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 " +
-  "124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 " +
-  "114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112"
-).split(" ");
-
-/** A szöveg vonalai modulokban: [{ x, width }], és a teljes szélesség. */
-export function barcode(text) {
-  const values = [...text]
-    .map((char) => char.charCodeAt(0) - 32)
-    .filter((value) => value >= 0 && value <= 94);
-  if (!values.length) return { bars: [], width: 0 };
-
-  const START_B = 104;
-  const STOP = 106;
-  const checksum =
-    values.reduce((sum, value, index) => sum + value * (index + 1), START_B) % 103;
-
-  const bars = [];
-  let x = 0;
-  for (const code of [START_B, ...values, checksum, STOP]) {
-    [...CODE128[code]].forEach((size, index) => {
-      if (index % 2 === 0) bars.push({ x, width: Number(size) });
-      x += Number(size);
-    });
-  }
-  return { bars, width: x };
 }
 
 /* ------------------------------------------------------------------ */
@@ -267,45 +222,12 @@ function buildDrum({ x, y, red, marks, last }) {
   return { drum, strip };
 }
 
-/** A teljes előlap a minta elrendezésével. */
-function buildFace({ integerDigits, decimals, serial, code }) {
+/** A számláló előlapja a minta elrendezésével. */
+function buildFace({ integerDigits, decimals }) {
   const count = integerDigits + decimals;
   const width = 2 * MARGIN + (count - 1) * WINDOW_PITCH + WINDOW_WIDTH;
-  const inner = width - 2 * MARGIN;
   const parts = [];
   let y = 30;
-
-  if (serial) {
-    const size = Math.min(120, inner / (serial.length * 0.66));
-    const text = svg("text", {
-      class: "serial",
-      x: width / 2,
-      y: y + size * 0.78,
-      "font-size": size,
-      "text-anchor": "middle",
-    });
-    text.textContent = serial;
-    parts.push(text);
-    y += size * 0.78 + 34;
-  }
-
-  if (code) {
-    const { bars, width: modules } = barcode(code);
-    if (modules) {
-      const scale = inner / modules;
-      const path = bars
-        .map((bar) => `M${bar.x} 0h${bar.width}v116h-${bar.width}z`)
-        .join("");
-      parts.push(
-        svg("path", {
-          class: "barcode",
-          d: path,
-          transform: `translate(${MARGIN} ${y}) scale(${scale} 1)`,
-        }),
-      );
-      y += 116 + 30;
-    }
-  }
 
   const strips = [];
   for (let i = 0; i < count; i++) {
@@ -417,13 +339,11 @@ const STYLE = `
   .face { flex: 0 1 auto; min-height: 0; display: flex; justify-content: center; }
   .face > svg { display: block; width: 100%; height: auto; max-height: 100%; }
   .invalid .digit { visibility: hidden; }
-  .serial, .unit {
+  .unit {
     font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+    font-weight: 700;
     fill: #45403c;
   }
-  .serial { letter-spacing: 0.06em; stroke: #45403c; stroke-width: 2; }
-  .unit { font-weight: 700; }
-  .barcode { fill: #4a4541; }
   .frame { fill: #6d6762; }
   .drum { fill: #cbc6c2; }
   .digit path {
@@ -446,9 +366,8 @@ const DEFAULTS = {
   unit: "auto",
   offset: 0,
   integer_digits: 4,
-  decimals: 2,
-  show_name: true,
-  show_barcode: true,
+  decimals: 3,
+  show_name: false,
   smooth: true,
 };
 
@@ -542,7 +461,6 @@ class VizoraCard extends HTMLElement {
           name: "",
           schema: [
             { name: "name", selector: { text: {} } },
-            { name: "serial", selector: { text: {} } },
             {
               name: "language",
               default: DEFAULT_LANGUAGE,
@@ -593,7 +511,6 @@ class VizoraCard extends HTMLElement {
           selector: { number: { step: "any", mode: "box", unit_of_measurement: "m³" } },
         },
         { name: "show_name", default: DEFAULTS.show_name, selector: { boolean: {} } },
-        { name: "show_barcode", default: DEFAULTS.show_barcode, selector: { boolean: {} } },
         { name: "smooth", default: DEFAULTS.smooth, selector: { boolean: {} } },
       ],
       computeLabel: (schema) => texts.form[schema.name],
@@ -624,8 +541,7 @@ class VizoraCard extends HTMLElement {
   }
 
   getCardSize() {
-    const { serial, show_barcode: showBarcode, show_name: showName } = this._config ?? DEFAULTS;
-    return 3 + (serial ? 1 : 0) + (showBarcode ? 1 : 0) + (showName ? 1 : 0);
+    return this._config?.show_name ? 4 : 3;
   }
 
   getGridOptions() {
@@ -682,8 +598,6 @@ class VizoraCard extends HTMLElement {
     const { face, strips } = buildFace({
       integerDigits: count - config.decimals,
       decimals: config.decimals,
-      serial: config.serial ? String(config.serial).trim() : "",
-      code: config.show_barcode ? String(config.serial ?? config.entity) : "",
     });
 
     const style = document.createElement("style");

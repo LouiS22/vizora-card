@@ -1,5 +1,20 @@
 # Kiadási jegyzék
 
+## 1.1.0 – 2026-12-29
+
+### Változott
+
+- Alapból három piros számjegy látszik, így a kártya literre pontos.
+- A név alapból nem látszik, a `show_name` beállítással bekapcsolható.
+
+### Törölve
+
+- A gyári szám és a vonalkód. A régi `serial` és `show_barcode` beállítás nem okoz hibát, a kártya figyelmen kívül hagyja.
+
+### In English
+
+- Three red digits by default (one-litre resolution). Serial number and barcode removed, name hidden by default.
+
 ## 1.0.0 – 2026-12-29
 
 ### Új
