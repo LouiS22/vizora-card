@@ -1,5 +1,15 @@
 # Kiadási jegyzék
 
+## 1.1.2 – 2026-12-31
+
+### Javítva
+
+- Bővebb dokumentáció: frissítés, példák, mértékegységek, hibaelhárítás és teljes angol beállítási táblázat. A kártya működése nem változott.
+
+### In English
+
+- Extended documentation: updating, examples, units, troubleshooting and a full English options table. The card itself is unchanged.
+
 ## 1.1.1 – 2026-12-29
 
 ### Javítva

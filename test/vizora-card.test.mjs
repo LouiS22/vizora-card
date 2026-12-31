@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 // A kártya böngészőben fut; a számításokhoz ennyi helyettesítő elég.
@@ -10,7 +11,7 @@ globalThis.customElements ??= {
   define: (name, element) => registry.set(name, element),
 };
 
-const { drumPositions, normalizeConfig, readMeter, toCubicMetres } = await import(
+const { VERSION, drumPositions, normalizeConfig, readMeter, toCubicMetres } = await import(
   "../dist/vizora-card.js"
 );
 const Card = registry.get("vizora-card");
@@ -137,4 +138,24 @@ test("a szerkesztő minden mezőjének van magyar és angol felirata", () => {
   assert.equal(form.computeLabel({ name: "offset" }), "Kezdő óraállás (m³)");
   form.assertConfig({ language: "en" });
   assert.equal(form.computeLabel({ name: "offset" }), "Initial reading (m³)");
+});
+
+test("a dokumentáció követi a kártyát", () => {
+  const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+  const [hungarian, english] = read("README.md").split("\n## English\n");
+  const { entity, ...defaults } = normalizeConfig(base);
+
+  for (const section of [hungarian, english]) {
+    assert.ok(section.includes("| `entity` |"));
+    assert.ok(section.includes("| `name` |"));
+    for (const [key, value] of Object.entries(defaults)) {
+      assert.ok(section.includes(`| \`${key}\` | \`${value}\` |`), `${key}: ${value}`);
+    }
+    for (const unit of ["L", "mL", "m³", "gal", "ft³", "CCF", "MCF"]) {
+      assert.ok(section.includes(`\`${unit}\``), unit);
+      assert.ok(toCubicMetres(1, unit) > 0, unit);
+    }
+  }
+  assert.ok(read("CHANGELOG.md").includes(`\n## ${VERSION} – `));
+  assert.equal(JSON.parse(read("package.json")).version, VERSION);
 });
