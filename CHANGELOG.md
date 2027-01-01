@@ -1,5 +1,15 @@
 # Kiadási jegyzék
 
+## 1.1.3 – 2027-01-01
+
+### Javítva
+
+- A Marketplace-ben a kártya oldalán már nem jelennek meg a telepítési lépések, mert ott a Telepítés gomb is látszik. A kártya működése nem változott.
+
+### In English
+
+- The Marketplace page of the card no longer shows the installation steps, as it has its own install button. The card itself is unchanged.
+
 ## 1.1.2 – 2026-12-31
 
 ### Javítva
