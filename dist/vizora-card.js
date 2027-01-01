@@ -4,7 +4,7 @@
  *
  * License: MIT
  */
-export const VERSION = "1.1.2";
+export const VERSION = "1.1.3";
 
 const CARD_TYPE = "vizora-card";
 const DEFAULT_LANGUAGE = "hu";

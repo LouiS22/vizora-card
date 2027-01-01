@@ -21,6 +21,7 @@ Home Assistant-kártya, amely egy mechanikus vízóra számlapján mutatja az ó
 
 A képek mintaadatokkal készültek.
 
+<!-- ha-marketplace:exclude-start -->
 ## Telepítés
 
 ### Home Assistant 2026.11 vagy újabb (Marketplace)
@@ -48,12 +49,13 @@ Vagy kézzel:
 1. Töltsd le a `vizora-card.js` fájlt a [legújabb kiadásból](https://github.com/LouiS22/vizora-card/releases/latest), és másold a `/config/www/` mappába. Ha a mappát most hoztad létre, indítsd újra a Home Assistantot.
 2. **Beállítások → Irányítópultok → ⋮ → Erőforrások**: vedd fel a `/local/vizora-card.js` címet **JavaScript-modul** típussal.
 3. Frissítsd a böngészőt, és add hozzá a kártyát egy irányítópulthoz.
+<!-- ha-marketplace:exclude-end -->
 
 ## Frissítés
 
 A Marketplace és a HACS jelzi, ha új verzió jelent meg. Telepítés után frissítsd a böngészőt, a telefonos alkalmazást pedig zárd be teljesen, és nyisd meg újra.
 
-Kézi telepítésnél cseréld le a fájlt, és írj verziószámot az erőforrás címe után, például `/local/vizora-card.js?v=1.1.2`. Enélkül a böngésző a régi változatot mutathatja.
+Kézi telepítésnél cseréld le a fájlt, és írj verziószámot az erőforrás címe után, például `/local/vizora-card.js?v=1.1.3`. Enélkül a böngésző a régi változatot mutathatja.
 
 ## Beállítás
 
@@ -143,10 +145,12 @@ Más hibát [itt jelezhetsz](https://github.com/LouiS22/vizora-card/issues).
 
 Shows a water meter reading on a mechanical meter face. The entity is measured in litres and displayed in cubic metres: 193,450 L reads 0193.450 m³. The card is in Hungarian by default; set `language: en` for English.
 
+<!-- ha-marketplace:exclude-start -->
 Install:
 
 - **Home Assistant 2026.11 or newer:** **Settings → Marketplace → Add from link**, enter `https://github.com/LouiS22/vizora-card`, then install it.
 - **2026.2–2026.10:** HACS → ⋮ → **Custom repositories** → the same address, type **Dashboard** → **Download**.
+<!-- ha-marketplace:exclude-end -->
 
 Then add this to a dashboard, or use the visual editor:
 
